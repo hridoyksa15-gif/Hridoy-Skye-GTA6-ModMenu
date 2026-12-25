@@ -1,0 +1,38 @@
+name: Build PS5 Payload
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+
+      - name: Download PS5 SDK
+        run: |
+          curl -L \
+            https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip \
+            -o ps5-payload-sdk.zip
+          sudo unzip -q ps5-payload-sdk.zip -d /opt
+          echo "PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk" >> $GITHUB_ENV
+
+      - name: Build ELF
+        run: |
+          make clean
+          make
+
+      - name: Upload ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hridoy-Skye-GTA6-ModMenu
+          path: Hridoy-Skye-GTA6-ModMenu.elf
+          if-no-files-found: error
