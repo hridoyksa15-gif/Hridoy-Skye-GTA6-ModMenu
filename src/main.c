@@ -1,39 +1,35 @@
+
 #include <stdio.h>
-#include <stdbool.h>
+#include <string.h>
 
-/*
- * Hridoy Skye - GTA VI Offline Mod Menu
- * Target: PPSA38500 / 01.003.001
- * PS5 Firmware: 14.23
- *
- * Initial source scaffold.
- * Game-specific functions will be implemented
- * only after the payload SDK and game build
- * compatibility are verified.
- */
+typedef struct notify_request {
+    char useless1[45];
+    char message[3075];
+} notify_request_t;
 
-typedef struct {
-    bool god_mode;
-    int money_to_add;
-    bool vehicle_spawn_requested;
-} ModMenuState;
-
-static ModMenuState menu = {
-    .god_mode = false,
-    .money_to_add = 0,
-    .vehicle_spawn_requested = false
-};
-
-void menu_initialize(void)
-{
-    menu.god_mode = false;
-    menu.money_to_add = 0;
-    menu.vehicle_spawn_requested = false;
-}
+int sceKernelSendNotificationRequest(
+    int,
+    notify_request_t*,
+    size_t,
+    int
+);
 
 int main(void)
 {
-    menu_initialize();
+    notify_request_t req;
 
-    return 0;
+    memset(&req, 0, sizeof(req));
+
+    strncpy(
+        req.message,
+        "Hridoy Skye - GTA VI Mod Menu Loaded!",
+        sizeof(req.message) - 1
+    );
+
+    return sceKernelSendNotificationRequest(
+        0,
+        &req,
+        sizeof(req),
+        0
+    );
 }
