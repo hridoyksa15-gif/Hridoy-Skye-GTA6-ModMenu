@@ -13,13 +13,14 @@ int sceKernelSendNotificationRequest(
 
 int main(void) {
     notify_request_t req;
+    memset(&req, 0, sizeof(req));
 
-    memset(&req, 0, sizeof req);
-    strncpy(req.message,
-        "Hridoy Skye - Test Payload Loaded!",
-        sizeof req.message - 1);
+    snprintf(req.message, sizeof(req.message),
+        "Hridoy Skye - Payload Started!");
 
-    return sceKernelSendNotificationRequest(
-        0, &req, sizeof req, 0
+    int result = sceKernelSendNotificationRequest(
+        0, &req, sizeof(req), 0
     );
+
+    return result;
 }
